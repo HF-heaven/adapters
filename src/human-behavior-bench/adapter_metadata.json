@@ -39,7 +39,7 @@
         "parity_matching_agents": [],
         "parity_unmatching_agents": [],
         "parity_costs": null,
-        "notes": "WIP. Both oracle runs cover public239. Model parity on 24 fixed cases is proposed for review."
+        "notes": "WIP. Both oracle runs cover public239. Model parity on 50 fixed cases is proposed for review."
       }
     ]
   }

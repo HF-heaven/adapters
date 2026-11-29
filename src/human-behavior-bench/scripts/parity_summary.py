@@ -1,4 +1,4 @@
-"""Summarize matched runs after both sides finish the approved 24-case subset."""
+"""Summarize matched runs after both sides finish the approved parity subset."""
 import argparse
 import json
 import math

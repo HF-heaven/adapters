@@ -13,7 +13,7 @@ def main():
     parser.add_argument("--notebooks", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--model", required=True)
-    parser.add_argument("--task-ids", nargs="+", help="Override the default fixed 24 parity IDs")
+    parser.add_argument("--task-ids", nargs="+", help="Override the default frozen parity IDs")
     args = parser.parse_args()
     selected = set(args.task_ids or [])
     parity = set(json.loads((PACKAGE / "parity_ids.json").read_text()))
