@@ -13,6 +13,7 @@ from human_behavior_bench.adapter import PACKAGE
 
 adapter = PACKAGE.parents[1]
 case_id = "hbb-finance-0028"
+model = "gpt-5.4-mini-2026-03-17"
 run_id = uuid.uuid4().hex[:8]
 job = f"fixture-harbor-{run_id}"
 original = Path(f"evidence/fixture-original-{run_id}")
@@ -41,16 +42,20 @@ if __name__ == "__main__":
         env = dict(os.environ, HBB_BASE_URL=f"http://127.0.0.1:{server.server_port}/v1",
                    HBB_API_KEY="local-fixture")
         original_args = [sys.executable, str(adapter / "scripts/run_original.py"), "--model",
-                         "local-fixture", "--output", str(original), "--notebooks", "upstream",
+                         model, "--output", str(original), "--notebooks", "upstream",
                          "--task-ids", case_id]
         subprocess.run(original_args, env=env, check=True)
         harbor = str(Path(sys.executable).parent / "harbor")
         subprocess.run([harbor, "run", "-c", str(adapter / "run_parity.yaml"), "-a",
-                        "human_behavior_bench.agent:HumanBehaviorDirect", "-m", "local-fixture",
+                        "human_behavior_bench.agent:HumanBehaviorDirect", "-m", model,
                         "-p", str(Path("datasets/parity") / case_id),
                         "--jobs-dir", "evidence", "--job-name", job], env=env, check=True)
         server.shutdown()
     assert len(requests) == 4 and all(req == requests[0] for req in requests)
+    body = requests[0]
+    assert body["model"] == model and body["reasoning_effort"] == "low"
+    assert body["max_completion_tokens"] == 2048
+    assert {"temperature", "seed", "max_tokens"}.isdisjoint(body)
     trials = list((Path("evidence") / job).glob("*/verifier/case_result.json"))
     assert len(trials) == 1
     expected = json.loads((original / f"{case_id}.json").read_text())

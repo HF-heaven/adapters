@@ -29,9 +29,14 @@ class StructuredChat:
                 },
             },
         }
+        settings = dict(extra_api_params)
+        if self.model == "gpt-5.4-mini-2026-03-17":
+            settings["max_completion_tokens"] = settings.pop("max_tokens")
+            settings["reasoning_effort"] = "low"
+        else:
+            settings.update(temperature=temperature, seed=seed)
         body = dict(model=self.model, messages=[{"role": "user", "content": prompt}],
-                    response_format=response_format, temperature=temperature,
-                    seed=seed, **extra_api_params)
+                    response_format=response_format, **settings)
         request = Request(self.url, data=json.dumps(body).encode(), headers={
             "Content-Type": "application/json", "Authorization": f"Bearer {self.token}"})
         with urlopen(request, timeout=90) as response:
